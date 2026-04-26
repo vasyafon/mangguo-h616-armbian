@@ -2,7 +2,7 @@ diff --git a/arch/arm/dts/Makefile b/arch/arm/dts/Makefile
 index 72d6696c..6126a060 100644
 --- a/arch/arm/dts/Makefile
 +++ b/arch/arm/dts/Makefile
-@@ -836,7 +836,8 @@ dtb-$(CONFIG_MACH_SUN50I_H616) += \
+@@ -836,4 +836,5 @@ dtb-$(CONFIG_MACH_SUN50I_H616) += \
  	sun50i-h616-orangepi-zero2.dtb \
  	sun50i-h618-orangepi-zero3.dtb \
 -	sun50i-h616-x96-mate.dtb
@@ -261,28 +261,28 @@ diff --git a/arch/arm/dts/sun50i-h616.dtsi b/arch/arm/dts/sun50i-h616.dtsi
 index dd4d2f31..84b80156 100644
 --- a/arch/arm/dts/sun50i-h616.dtsi
 +++ b/arch/arm/dts/sun50i-h616.dtsi
-@@ -152,6 +152,13 @@
- 			drive-strength = <40>;
- 		};
-
-+		rmii_pins: rmii-pins {
-+			pins = "PA0", "PA1", "PA2", "PA3", "PA4",
-+			       "PA5", "PA6", "PA7", "PA8", "PA9";
-+			function = "emac1";
-+			drive-strength = <40>;
-+		};
+@@ -168,6 +168,13 @@
+ 				drive-strength = <40>;
+ 			};
+ 
++			rmii_pins: rmii-pins {
++				pins = "PA0", "PA1", "PA2", "PA3", "PA4",
++				       "PA5", "PA6", "PA7", "PA8", "PA9";
++				function = "emac1";
++				drive-strength = <40>;
++			};
 +
- 		i2c0_pins: i2c0-pins {
- 			pins = "PI6", "PI7";
- 			function = "i2c0";
+ 			i2c0_pins: i2c0-pins {
+ 				pins = "PI6", "PI7";
+ 				function = "i2c0";
 diff --git a/arch/arm/mach-sunxi/Kconfig b/arch/arm/mach-sunxi/Kconfig
 index 14c0f3b6..05fed67e 100644
 --- a/arch/arm/mach-sunxi/Kconfig
 +++ b/arch/arm/mach-sunxi/Kconfig
-@@ -806,6 +806,14 @@ config I2C1_ENABLE
+@@ -806,4 +806,13 @@ config I2C1_ENABLE
  	---help---
  	See I2C0_ENABLE help text.
-
+ 
 +if MACH_SUN6I || MACH_SUN7I || MACH_SUN50I_H616
 +config I2C3_ENABLE
 +	bool "Enable I2C/TWI controller 3"
@@ -320,7 +320,7 @@ index b97a09c3..b70b9beb 100644
 +	writel(0x20, 0x0300a040);
  }
  #endif
-
+ 
 diff --git a/board/sunxi/board.c b/board/sunxi/board.c
 index c4f69966..38f9a6ba 100644
 --- a/board/sunxi/board.c
@@ -333,7 +333,7 @@ index c4f69966..38f9a6ba 100644
  #include <sy8106a.h>
  #include <asm/setup.h>
  #include <status_led.h>
-@@ -108,6 +108,13 @@ void i2c_init_board(void)
+@@ -109,5 +109,16 @@ void i2c_init_board(void)
  	clock_twi_onoff(1, 1);
  #endif
  #endif
@@ -348,12 +348,12 @@ index c4f69966..38f9a6ba 100644
 +	clock_twi_onoff(3, 1);
 +#endif
 +#endif
-+
+ 
  #ifdef CONFIG_R_I2C_ENABLE
-@@ -671,9 +683,13 @@ static void sunxi_spl_store_dram_size(phys_addr_t dram_size)
+@@ -647,9 +660,13 @@ static void sunxi_spl_store_dram_size(phys_addr_t dram_size)
  	spl->dram_size = dram_size >> 20;
  }
-
+ 
 +#define sunxi_ac300_key (1<<8)
 +
  void sunxi_board_init(void)
@@ -361,10 +361,10 @@ index c4f69966..38f9a6ba 100644
  	int power_failed = 0;
 +	int val;
 +	u8 data[2];
-
+ 
  #ifdef CONFIG_MACH_SUN8I_H3
  	/* turn on power LED (PL10) on H3 boards */
-@@ -647,8 +663,31 @@ void sunxi_board_init(void)
+@@ -671,8 +688,30 @@ void sunxi_board_init(void)
  	 */
  	if (!power_failed)
  		clock_set_pll1(get_board_sys_clk());
@@ -396,29 +396,40 @@ index c4f69966..38f9a6ba 100644
 +	}
  }
  #endif
-
+ 
 diff --git a/configs/mangopi_mcore_defconfig b/configs/mangopi_mcore_defconfig
 new file mode 100644
 index 00000000..20cbdbb1
 --- /dev/null
 +++ b/configs/mangopi_mcore_defconfig
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,27 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_SUNXI=y
 +CONFIG_DEFAULT_DEVICE_TREE="sun50i-h616-mangopi-mcore"
 +CONFIG_SPL=y
-+CONFIG_DRAM_SUN50I_H616_WRITE_LEVELING=y
-+CONFIG_DRAM_SUN50I_H616_READ_CALIBRATION=y
-+CONFIG_DRAM_SUN50I_H616_READ_TRAINING=y
-+CONFIG_DRAM_SUN50I_H616_WRITE_TRAINING=y
++CONFIG_DRAM_SUN50I_H616_DX_ODT=0x08080808
++CONFIG_DRAM_SUN50I_H616_DX_DRI=0x0e0e0e0e
++CONFIG_DRAM_SUN50I_H616_CA_DRI=0x0e0e
++CONFIG_DRAM_SUN50I_H616_TPR10=0xf83438
 +CONFIG_MACH_SUN50I_H616=y
++CONFIG_SUNXI_DRAM_H616_DDR3_1333=y
 +CONFIG_MMC0_CD_PIN="PF6"
 +CONFIG_R_I2C_ENABLE=y
 +# CONFIG_SYS_MALLOC_CLEAR_ON_INIT is not set
 +CONFIG_SPL_I2C=y
++CONFIG_SPL_SYS_I2C_LEGACY=y
++CONFIG_SYS_I2C_LEGACY=y
++CONFIG_SYS_I2C_MVTWSI=y
++CONFIG_SYS_I2C_SLAVE=0x7f
++CONFIG_SYS_I2C_SPEED=400000
 +CONFIG_PHY_REALTEK=y
 +CONFIG_SUN8I_EMAC=y
++CONFIG_AXP305_POWER=y
 +CONFIG_I2C3_ENABLE=y
++CONFIG_USB_EHCI_HCD=y
++CONFIG_USB_OHCI_HCD=y
++CONFIG_USB_MUSB_GADGET=y
++CONFIG_CMD_I2C=y
 diff --git a/drivers/net/phy/phy.c b/drivers/net/phy/phy.c
 index 69acb694..218115b3 100644
 --- a/drivers/net/phy/phy.c
@@ -434,7 +445,7 @@ index 69acb694..218115b3 100644
 @@ -384,10 +385,79 @@ int genphy_parse_link(struct phy_device *phydev)
  	return 0;
  }
-
+ 
 +static void disable_intelligent_ieee(struct phy_device *phydev)
 +{
 +	unsigned int value;
@@ -508,12 +519,12 @@ index 69acb694..218115b3 100644
  	int val;
  	u32 features;
 +	u16 sid_value;
-
+ 
  	features = (SUPPORTED_TP | SUPPORTED_MII
  			| SUPPORTED_AUI | SUPPORTED_FIBRE |
-@@ -431,7 +501,37 @@ int genphy_config(struct phy_device *phydev)
+@@ -431,7 +501,36 @@ int genphy_config(struct phy_device *phydev)
  	phydev->advertising &= features;
-
+ 
  	genphy_config_aneg(phydev);
 -
 +
@@ -548,7 +559,7 @@ index 69acb694..218115b3 100644
 +	}
  	return 0;
  }
-
+ 
 diff --git a/drivers/net/sun8i_emac.c b/drivers/net/sun8i_emac.c
 index d7553fe1..e90f9a74 100644
 --- a/drivers/net/sun8i_emac.c
@@ -556,8 +567,8 @@ index d7553fe1..e90f9a74 100644
 @@ -904,6 +904,11 @@ static const struct emac_variant emac_variant_h6 = {
  	.support_rmii		= true,
  };
-
-+static const struct emac_variant emac_variant_h616 = {
+ 
++static const struct emac_variant emac_variant_h616_1 = {
 +	.syscon_offset		= 0x34,
 +	.support_rmii		= true,
 +};
@@ -569,11 +580,11 @@ index d7553fe1..e90f9a74 100644
  	  .data = (ulong)&emac_variant_a64 },
  	{ .compatible = "allwinner,sun50i-h6-emac",
  	  .data = (ulong)&emac_variant_h6 },
-+	{ .compatible = "allwinner,sun50i-h616-emac",
-+	  .data = (ulong)&emac_variant_h616 },
++	{ .compatible = "allwinner,sun50i-h616-emac1",
++	  .data = (ulong)&emac_variant_h616_1 },
  	{ }
  };
-
+ 
 diff --git a/drivers/power/axp305.c b/drivers/power/axp305.c
 index 0191e4d4..0668a346 100644
 --- a/drivers/power/axp305.c
@@ -587,14 +598,14 @@ index 0191e4d4..0668a346 100644
  	if (mvolt >= 1600)
  		cfg = AXP305_DCDC4_1600MV_OFFSET +
  			axp305_mvolt_to_cfg(mvolt, 1600, 3300, 100);
-@@ -48,8 +48,38 @@ int axp_set_dcdc4(unsigned int mvolt)
-
+@@ -48,8 +48,34 @@ int axp_set_dcdc4(unsigned int mvolt)
+ 
  	return pmic_bus_setbits(AXP305_OUTPUT_CTRL1,
  				AXP305_OUTPUT_CTRL1_DCDCD_EN);
 +#endif
 +	return 0;
  }
-
+ 
 +#define AXP305_DCDC3_1200MV_OFFSET 71
 +int axp_set_dcdc3(unsigned int mvolt)
 +{
@@ -622,18 +633,18 @@ index 0191e4d4..0668a346 100644
  int axp_init(void)
  {
  	u8 axp_chip_id;
-@@ -63,9 +93,13 @@ int axp_init(void)
+@@ -63,9 +89,13 @@ int axp_init(void)
  	if (ret)
  		return ret;
-
+ 
 -	if ((axp_chip_id & AXP305_CHIP_VERSION_MASK) != 0x40)
 +	if ((axp_chip_id & AXP305_CHIP_VERSION_MASK) != 0x4b)
  		return -ENODEV;
-
+ 
 +	printf("pmic id is 0x%x\n", axp_chip_id);
 +
 +	axp_set_dcdc3(1500);
 +
  	return ret;
  }
-
+ 
